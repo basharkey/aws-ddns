@@ -56,9 +56,23 @@ for r in update_a_records:
 
 for r in update_ptr_records:
     change_batch['Changes'].append({
-        'Action': 'UPSERT',
+        'Action': 'CREATE',
         'ResourceRecordSet': {
             'Name': re.sub(r'\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}', public_ip, r['Name']),
+            'Type': 'PTR',
+            'TTL': 300,
+            'ResourceRecords': [
+                {
+                    'Value': r['ResourceRecords'][0]['Value']
+                }
+            ]
+        }
+    })
+
+    change_batch['Changes'].append({
+        'Action': 'DELETE',
+        'ResourceRecordSet': {
+            'Name': r['Name'],
             'Type': 'PTR',
             'TTL': 300,
             'ResourceRecords': [
